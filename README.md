@@ -1,11 +1,25 @@
-# Morada — piloto demonstrativo
+# Morada — piloto atualizado
 
-Abra `index.html` ou publique os arquivos no GitHub Pages. O mapa usa Leaflet e OpenStreetMap e requer internet.
+## Publicação no GitHub Pages
+Extraia o ZIP e envie **os arquivos de dentro da pasta** para a raiz do repositório `pilot`, substituindo os antigos. Mantenha `index.html`, `admin.html`, `imovel.html`, `shared.js` e `style.css` no mesmo nível. O GitHub Pages publica o site principal em `https://imobcerqueiracesar.github.io/pilot/` e o painel em `https://imobcerqueiracesar.github.io/pilot/admin.html`.
 
-**IMPORTANTE:** esta versão é um protótipo de interface, não uma plataforma de anúncios operacional. Os anúncios, aprovações e dados enviados pelo formulário ficam somente no `localStorage` do navegador usado. Não são compartilhados entre dispositivos, não chegam ao administrador e podem desaparecer ao limpar os dados do navegador. O painel `admin.html` não tem autenticação e não deve armazenar informações reais.
+## Funcionalidades
+- Busca por imóveis para alugar ou comprar, filtros, mapa com marcadores e páginas individuais.
+- Formulário com upload de até 10 fotografias, pré-visualização e compressão.
+- Painel administrativo com tabela, cadastro, edição, aprovação, reprovação, ocultação, reativação e exclusão.
+- A aba Administração foi retirada do menu público.
+- Senha demonstrativa do painel: `Morada123`.
 
-Para operar de verdade, será necessário criar um projeto Supabase, configurar tabelas, armazenamento de imagens, autenticação administrativa, políticas RLS e um endpoint seguro de envio público com validação, limites de uso e antispam. Não exponha chave `service_role` no frontend. Só após isso o cadastro e a aprovação funcionarão entre usuários.
+## LIMITAÇÕES IMPORTANTES
+**Este ZIP é um protótipo local e NÃO tem integração real com Supabase.** O formulário e o painel usam `localStorage` do navegador. Assim, um anúncio enviado em outro dispositivo não aparecerá no seu painel. Fotos grandes podem exceder a cota de armazenamento local. A senha está visível no JavaScript, portanto NÃO protege os dados. Não cadastre informações reais nem divulgue o painel como seguro. Para operação real, é obrigatório integrar Supabase Auth, banco de dados com políticas RLS, Storage com permissões e proteção contra abuso em envios anônimos.
 
-Os três imóveis, endereços e posições são fictícios e ilustrativos. Fotos de exemplo dependem de conexão externa. O mapa pode ser bloqueado por rede/provedor; publicar no GitHub Pages não garante seu funcionamento.
+Os mapas dependem de OpenStreetMap/Leaflet e as imagens demonstrativas dependem de conexão com a internet. Os imóveis e endereços de demonstração são fictícios; as coordenadas são apenas ilustrativas.
 
-Cada anúncio tem página individual `imovel.html?id=demo1`, galeria ilustrativa, mapa e WhatsApp de teste. Marcadores e cartões abrem a página em nova aba. O número configurado é 14 99618-6625.
+## Testes recomendados
+1. Abrir o site e conferir mapa e filtros.
+2. Enviar um anúncio com fotografias no formulário.
+3. Abrir `admin.html` **no mesmo navegador** e digitar `Morada123`.
+4. Aprovar o anúncio e verificar que aparece no site público.
+5. Ocultar, reativar, editar fotos e excluir.
+
+Para testar de outro navegador ou dispositivo será necessário o Supabase.
