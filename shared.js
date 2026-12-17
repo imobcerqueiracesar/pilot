@@ -30,8 +30,31 @@ function fields(p={}){return `<div class="formgrid">
 <div><label>Quartos</label><input name="rooms" type="number" min="0" value="${esc(p.rooms??'')}"></div>
 <div><label>Banheiros</label><input name="baths" type="number" min="0" value="${esc(p.baths??'')}"></div>
 <div><label>Vagas de garagem</label><input name="parking" type="number" min="0" value="${esc(p.parking??'')}"></div>
-<div><label>Latitude (opcional)</label><input name="lat" type="number" step="any" value="${esc(p.lat??'')}"></div>
-<div><label>Longitude (opcional)</label><input name="lng" type="number" step="any" value="${esc(p.lng??'')}"></div>
+<div class="wide"><label>Localização no mapa</label><p class="muted">O endereço será localizado automaticamente ao enviar. Confira o marcador e ajuste-o no mapa, se necessário.</p><div id="location-preview" style="height:240px;border-radius:12px"></div><button type="button" class="btn light" id="locate-address">Conferir endereço no mapa</button><p id="location-message" role="status"></p></div>
 <div class="wide"><label>Fotografias (até 10)</label><input type="file" id="photos-input" accept="image/*" multiple><p class="muted">As imagens são reduzidas antes de salvar. No modo demonstrativo, ficam apenas neste navegador.</p><div id="photos-preview" class="photos"></div></div>
 <div class="wide"><label>Descrição</label><textarea name="description">${esc(p.description||'')}</textarea></div></div>`}
-function readForm(f,photos,old={}){const fd=new FormData(f);let obj={...old};for(let [k,v] of fd.entries())obj[k]=v;for(let k of ['price','area','rooms','baths','parking'])obj[k]=Number(obj[k]||0);for(let k of ['lat','lng'])obj[k]=obj[k]===''?null:Number(obj[k]);obj.photos=photos.get();return obj}
+function readForm(f,photos,old={}){const fd=new FormData(f);let obj={...old};for(let [k,v] of fd.entries())obj[k]=v;for(let k of ['price','area','rooms','baths','parking'])obj[k]=Number(obj[k]||0);obj.photos=photos.get();return obj}
+
+async function geocodeAddress(form){
+ const fd=new FormData(form);
+ const address=String(fd.get('address')||'').trim(),district=String(fd.get('district')||'').trim();
+ if(!address||!district)throw Error('Preencha endereço e bairro.');
+ const query=[address,district,'Cerqueira César','São Paulo','Brasil'].join(', ');
+ const response=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=3&countrycodes=br&q='+encodeURIComponent(query),{headers:{'Accept':'application/json'}});
+ if(!response.ok)throw Error('Serviço de localização indisponível. Tente novamente.');
+ const results=await response.json();
+ if(!results.length)throw Error('Endereço não localizado. Confira rua, número e bairro.');
+ return {lat:Number(results[0].lat),lng:Number(results[0].lon)};
+}
+function locationPicker(form){
+ let coords=null,map=null,marker=null;
+ const box=form.querySelector('#location-preview'),button=form.querySelector('#locate-address'),msg=form.querySelector('#location-message');
+ if(window.L&&box){
+   map=L.map(box).setView([-23.036,-49.167],14);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
+ }
+ function set(c){coords=c;if(map){if(marker)marker.setLatLng([c.lat,c.lng]);else{marker=L.marker([c.lat,c.lng],{draggable:true}).addTo(map);marker.on('dragend',()=>{let v=marker.getLatLng();coords={lat:v.lat,lng:v.lng}})}map.setView([c.lat,c.lng],17)}}
+ async function locate(){msg.textContent='Localizando endereço...';try{let c=await geocodeAddress(form);set(c);msg.textContent='Confira o marcador. Arraste para corrigir a posição, se necessário.';return c}catch(e){msg.textContent=e.message;throw e}}
+ if(button)button.onclick=()=>locate().catch(()=>{});
+ return {locate,get:()=>coords,set,refresh:()=>{if(map)setTimeout(()=>map.invalidateSize(),100)}};
+}

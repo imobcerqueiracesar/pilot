@@ -23,3 +23,4 @@ Os mapas dependem de OpenStreetMap/Leaflet e as imagens demonstrativas dependem 
 5. Ocultar, reativar, editar fotos e excluir.
 
 Para testar de outro navegador ou dispositivo será necessário o Supabase.
+\n\nAtualização: campo de coordenadas removido; busca de endereço por Nominatim com marcador ajustável; aba Fale Conosco com WhatsApp (14) 99618-6625. O serviço público Nominatim possui limites de uso e não garante precisão de número de porta. É necessário conferir o marcador. Os dados seguem locais ao navegador, sem sincronização ou segurança de produção.\n
